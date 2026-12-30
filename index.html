@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>☀️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Mali (น่ารัก อบอุ่น) และ Prompt (อ่านง่าย สะอาดตา) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        mali: ['Mali', 'cursive'],
+                        prompt: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FFF9F2',
+                        peach: '#FFE8D6',
+                        blush: '#FFD6E0',
+                        roseSoft: '#F29CB8',
+                        roseDeep: '#D66D8B',
+                        goldSoft: '#E9C46A',
+                        cocoa: '#5C4033',
+                        cocoaLight: '#8D6E63',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: linear-gradient(135deg, #FFF9F2 0%, #FFE8D6 45%, #FFD6E0 100%);
+            color: #5C4033;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* พื้นหลังดาวและหัวใจลอยเบาๆ */
+        .floating-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-item {
+            position: absolute;
+            opacity: 0.45;
+            animation: floatUp linear infinite;
+            user-select: none;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(105vh) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.5;
+            }
+            85% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-10vh) rotate(360deg) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        /* แอนิเมชันเปลี่ยนหน้า */
+        .fade-slide-enter {
+            animation: fadeSlideIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* เอฟเฟกต์การ์ดกระจกนุ่มๆ */
+        .warm-card {
+            background: rgba(255, 253, 250, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 20px 50px -15px rgba(180, 120, 110, 0.22), 0 4px 15px -5px rgba(233, 196, 106, 0.15);
+        }
+
+        /* กรอบการ์ดอวยพรปีใหม่ */
+        .greeting-card-frame {
+            background: linear-gradient(160deg, #FFFDF9 0%, #FFF4E8 55%, #FFEAF0 100%);
+            border: 2px solid #F4D1AE;
+            box-shadow: 0 12px 35px -10px rgba(214, 109, 139, 0.25);
+            position: relative;
+        }
+
+        .greeting-inner-border {
+            border: 1.5px dashed rgba(233, 196, 106, 0.75);
+        }
+
+        /* แอนิเมชันกระดิกเบาๆ ของจดหมาย */
+        .gentle-bounce {
+            animation: gentleBounce 2.8s ease-in-out infinite;
+        }
+
+        @keyframes gentleBounce {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+        }
+
+        /* ซ่อน Scrollbar ของ confetti canvas */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* ปรับสไตล์ textarea */
+        textarea:focus {
+            outline: none;
+            border-color: #F29CB8;
+            box-shadow: 0 0 0 4px rgba(242, 156, 184, 0.2);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6">
+
+    <!-- พื้นหลังหัวใจและดาวลอย -->
+    <div id="floatingBg" class="floating-bg" aria-hidden="true"></div>
+
+    <!-- Canvas สำหรับพลุกระดาษ (Confetti) หน้าสุดท้าย -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Toast แจ้งเตือนแบบนุ่มนวล (แทน alert) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-cocoa text-cream px-5 py-3 rounded-full shadow-xl text-sm font-medium opacity-0 pointer-events-none transition-all duration-300 translate-y-4 flex items-center gap-2 whitespace-nowrap">
+        <span id="toastIcon">✨</span>
+        <span id="toastText">คัดลอกเรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- คอนเทนเนอร์หลัก -->
+    <main class="relative z-10 w-full max-w-xl mx-auto">
+
+        <!-- ==================== หน้าเปิด (Intro Page) ==================== -->
+        <section id="introSection" class="warm-card rounded-3xl p-8 sm:p-10 text-center fade-slide-enter">
+            <!-- ไอคอนจดหมายหัวใจ -->
+            <div class="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-peach to-blush rounded-full flex items-center justify-center shadow-inner gentle-bounce">
+                <svg class="w-12 h-12 text-roseDeep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                    <path d="M12 11.5c-.8-1-2.5-1-2.5.4 0 1 1.3 1.9 2.5 2.8 1.2-.9 2.5-1.8 2.5-2.8 0-1.4-1.7-1.4-2.5-.4z" fill="#D66D8B" stroke="none"></path>
+                </svg>
+            </div>
+
+            <span class="inline-block px-4 py-1 rounded-full bg-peach/70 text-cocoaLight text-xs font-medium tracking-wide mb-4">
+                ✨ Special Note for P'Five ✨
+            </span>
+
+            <h1 class="font-mali text-2xl sm:text-3xl font-bold text-cocoa leading-relaxed mb-4">
+                ผมอยากให้พี่ลองตอบคำถาม5ข้อเป็นคำถามง่ายๆ
+            </h1>
+
+            <p class="text-cocoaLight text-sm sm:text-base mb-8 leading-relaxed">
+                ใช้เวลาแค่ไม่นาน พิมพ์คำตอบจากใจพี่ได้เลยนะครับ<br>
+                มีข้อความเล็กๆ รอพี่อยู่ที่หน้าสุดท้ายด้วย 💌
+            </p>
+
+            <button onclick="startQuiz()" class="group w-full sm:w-auto px-10 py-3.5 bg-gradient-to-r from-roseSoft to-roseDeep text-white font-mali font-semibold text-lg rounded-full shadow-lg shadow-roseSoft/40 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 flex items-center justify-center gap-2 mx-auto cursor-pointer">
+                <span>เริ่มตอบคำถาม</span>
+                <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                </svg>
+            </button>
+        </section>
+
+        <!-- ==================== หน้าคำถาม 5 ข้อ (Quiz Section) ==================== -->
+        <section id="quizSection" class="hidden warm-card rounded-3xl p-6 sm:p-9">
+            <!-- แถบความคืบหน้า (Progress Bar) -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center text-xs sm:text-sm text-cocoaLight font-medium mb-2">
+                    <span id="stepLabel">ข้อที่ 1 จาก 5</span>
+                    <span id="percentLabel">20%</span>
+                </div>
+                <div class="w-full h-2.5 bg-peach/60 rounded-full overflow-hidden">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-goldSoft via-roseSoft to-roseDeep rounded-full transition-all duration-500 ease-out" style="width: 20%"></div>
+                </div>
+            </div>
+
+            <!-- กล่องคำถาม -->
+            <div id="questionContainer" class="min-h-[240px] flex flex-col justify-center">
+                <div class="flex items-center gap-3 mb-4">
+                    <span id="questionEmoji" class="text-3xl bg-cream w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm border border-peach">☕</span>
+                    <h2 id="questionText" class="font-mali text-xl sm:text-2xl font-bold text-cocoa leading-snug">
+                        1.พี่ชอบทำอะไรเวลาว่าง
+                    </h2>
+                </div>
+
+                <div class="relative mt-2">
+                    <textarea
+                        id="answerInput"
+                        rows="4"
+                        class="w-full p-4 rounded-2xl bg-white/90 border-2 border-peach text-cocoa placeholder-cocoaLight/50 text-base leading-relaxed resize-none transition-all duration-200"
+                        placeholder="พิมพ์คำตอบของพี่ตรงนี้ได้เลยนะครับ..."
+                    ></textarea>
+                    <p id="inputHint" class="text-xs text-roseDeep mt-1.5 ml-1 opacity-0 transition-opacity duration-200">
+                        ลองพิมพ์คำตอบสั้นๆ ก่อนไปข้อถัดไปนะครับ หรือกดอีกครั้งเพื่อข้ามได้เลย 💛
+                    </p>
+                </div>
+            </div>
+
+            <!-- ปุ่มนำทาง -->
+            <div class="flex items-center justify-between gap-3 mt-6 pt-4 border-t border-peach/60">
+                <button id="prevBtn" onclick="prevQuestion()" class="px-5 py-3 rounded-full bg-cream border border-peach text-cocoaLight font-medium text-sm sm:text-base hover:bg-peach/40 transition-all duration-200 flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 17l-5-5m0 0l5-5m-5 5h12"></path>
+                    </svg>
+                    <span>ย้อนกลับ</span>
+                </button>
+
+                <button id="nextBtn" onclick="nextQuestion()" class="px-7 py-3 rounded-full bg-gradient-to-r from-roseSoft to-roseDeep text-white font-mali font-semibold text-sm sm:text-base shadow-md shadow-roseSoft/30 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 flex items-center gap-2 cursor-pointer">
+                    <span id="nextBtnText">ข้อถัดไป</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== หน้าสุดท้าย (New Year Greeting Card) ==================== -->
+        <section id="resultSection" class="hidden space-y-6 fade-slide-enter">
+            
+            <!-- การ์ดอวยพรปีใหม่ -->
+            <div class="greeting-card-frame rounded-3xl p-3 sm:p-4">
+                <div class="greeting-inner-border rounded-2xl p-6 sm:p-8 text-center relative overflow-hidden">
+                    <!-- ของตกแต่งมุมการ์ด -->
+                    <div class="absolute top-3 left-3 text-goldSoft text-lg select-none">✦</div>
+                    <div class="absolute top-3 right-3 text-roseSoft text-lg select-none">✦</div>
+                    <div class="absolute bottom-3 left-3 text-roseSoft text-lg select-none">♡</div>
+                    <div class="absolute bottom-3 right-3 text-goldSoft text-lg select-none">♡</div>
+
+                    <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/80 border border-goldSoft/40 text-xs font-medium text-cocoaLight mb-3 shadow-sm">
+                        <span>🎆</span>
+                        <span>Happy New Year 2570</span>
+                        <span>✨</span>
+                    </div>
+
+                    <h2 class="font-mali text-2xl sm:text-3xl font-bold text-roseDeep mb-5 tracking-wide">
+                        HPNY na P'Five
+                    </h2>
+
+                    <p class="font-mali text-sm sm:text-base text-cocoa leading-loose whitespace-pre-line text-center">ขอให้พี่มีความสุขมากๆกับปีนี้ ทำอะไรก็ขอให้สมหวัง อยากได้อะไรอยากทำอะไรก็ขอให้ได้อย่างที่ปราถนา ขอให้ปี 70 เป็นปีที่ดีของพี่อีกปีนึง และขอให้เราได้อยู่ด้วยกันอีกปี และอีกหลายๆปีต่อจากนี้อยากให้เราคอยเป็นห่วง คอยถามกัน ส่งรูปให้กัน คิดถึงกันในทุกๆวัน และเป็นกำลังใจให้กันตลอดไปเรื่อยๆ ถึงแม้ว่าเราจะอยู่ห่างกันผมก็จะยังรักและเป็นห่วงอยู่เสมอ ไม่รู้ว่าเราจะอยู่ด้วยกันอีกกี่ปีแต่ผมก็ขออธิษฐานให้เราได้อยู่ด้วยกันตลอดไป</p>
+
+                    <div class="mt-6 pt-4 border-t border-goldSoft/30 flex items-center justify-center gap-2 text-xs text-cocoaLight font-medium">
+                        <span>🤍</span>
+                        <span>อยู่ด้วยกันไปนานๆ นะครับ</span>
+                        <span>🤍</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ปุ่มบันทึกรูปคำอวยพร (ไฮไลต์หลัก) -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="saveGreetingImage()" id="saveImgBtn" class="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-roseSoft to-roseDeep text-white font-mali font-semibold text-base rounded-full shadow-lg shadow-roseSoft/40 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    <span>บันทึกรูปคำอวยพร</span>
+                </button>
+
+                <button onclick="copyAllAnswers()" class="w-full sm:w-auto px-6 py-3.5 bg-white/90 border-2 border-peach text-cocoa font-mali font-semibold text-base rounded-full hover:bg-peach/40 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-sm">
+                    <svg class="w-5 h-5 text-roseDeep" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                    </svg>
+                    <span>คัดลอกคำตอบทั้งหมด</span>
+                </button>
+            </div>
+
+            <!-- สรุปคำตอบทั้ง 5 ข้อของพี่ไฟว์ -->
+            <div class="warm-card rounded-3xl p-6 sm:p-7">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-mali text-lg font-bold text-cocoa flex items-center gap-2">
+                        <span>📝</span>
+                        <span>คำตอบทั้ง 5 ข้อของพี่ไฟว์</span>
+                    </h3>
+                    <span class="text-xs text-cocoaLight bg-peach/60 px-2.5 py-1 rounded-full">แคปส่งกลับมาให้ผมดูได้นะ</span>
+                </div>
+                <div id="answersSummary" class="space-y-3 text-sm">
+                    <!-- เติมข้อมูลด้วย JavaScript -->
+                </div>
+
+                <div class="mt-6 text-center">
+                    <button onclick="restartQuiz()" class="text-xs sm:text-sm text-cocoaLight hover:text-roseDeep underline underline-offset-4 transition-colors cursor-pointer">
+                        ตอบคำถามใหม่อีกครั้ง
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        // รายการคำถามทั้ง 5 ข้อ (ตรงตามที่ผู้ใช้กำหนดเป๊ะๆ)
+        const questions = [
+            {
+                text: "1.พี่ชอบทำอะไรเวลาว่าง",
+                emoji: "☕",
+                placeholder: "เช่น ดูหนัง ฟังเพลง เล่นเกม นอนพักผ่อน..."
+            },
+            {
+                text: "2.พี่สามารถกินอะไรได้ทุกวันแบบไม่เบื่อ",
+                emoji: "🍜",
+                placeholder: "บอกเมนูโปรดของพี่มาได้เลยครับ..."
+            },
+            {
+                text: "3.ถ้ามีวันหยุดอยากไปเที่ยวที่ไหน",
+                emoji: "✈️",
+                placeholder: "ทะเล ภูเขา คาเฟ่ หรือต่างประเทศดีนะ..."
+            },
+            {
+                text: "4.อยากไปเทศกาลอะไรมากที่สุด",
+                emoji: "🎆",
+                placeholder: "ลอยกระทง เคาท์ดาวน์ ดนตรี หรือเทศกาลไหน..."
+            },
+            {
+                text: "5.ถ้าเราอยู่ด้วยกัน2คนอยากทำอะไรหรืออยากไปทำอะไร",
+                emoji: "💕",
+                placeholder: "พิมพ์สิ่งที่พี่อยากทำด้วยกันได้เลยนะครับ..."
+            }
+        ];
+
+        const GREETING_TITLE = "HPNY na P'Five";
+        const GREETING_BODY = "ขอให้พี่มีความสุขมากๆกับปีนี้ ทำอะไรก็ขอให้สมหวัง อยากได้อะไรอยากทำอะไรก็ขอให้ได้อย่างที่ปราถนา ขอให้ปี 70 เป็นปีที่ดีของพี่อีกปีนึง และขอให้เราได้อยู่ด้วยกันอีกปี และอีกหลายๆปีต่อจากนี้อยากให้เราคอยเป็นห่วง คอยถามกัน ส่งรูปให้กัน คิดถึงกันในทุกๆวัน และเป็นกำลังใจให้กันตลอดไปเรื่อยๆ ถึงแม้ว่าเราจะอยู่ห่างกันผมก็จะยังรักและเป็นห่วงอยู่เสมอ ไม่รู้ว่าเราจะอยู่ด้วยกันอีกกี่ปีแต่ผมก็ขออธิษฐานให้เราได้อยู่ด้วยกันตลอดไป";
+
+        let currentIndex = 0;
+        let answers = ["", "", "", "", ""];
+        let emptyWarningShown = false;
+
+        // สร้างพื้นหลังดาวและหัวใจลอยเบาๆ
+        function createFloatingBackground() {
+            const container = document.getElementById('floatingBg');
+            const symbols = ['♡', '✦', '✨', '🌸', '·', '♥'];
+            const colors = ['#F29CB8', '#E9C46A', '#E5989B', '#D66D8B', '#F4A261'];
+
+            for (let i = 0; i < 18; i++) {
+                const el = document.createElement('span');
+                el.className = 'floating-item';
+                el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.fontSize = (12 + Math.random() * 16) + 'px';
+                el.style.color = colors[Math.floor(Math.random() * colors.length)];
+                el.style.animationDuration = (12 + Math.random() * 14) + 's';
+                el.style.animationDelay = (-Math.random() * 18) + 's';
+                container.appendChild(el);
+            }
+        }
+
+        // เริ่มตอบคำถาม
+        function startQuiz() {
+            document.getElementById('introSection').classList.add('hidden');
+            const quizSection = document.getElementById('quizSection');
+            quizSection.classList.remove('hidden');
+            quizSection.classList.add('fade-slide-enter');
+            currentIndex = 0;
+            renderQuestion();
+        }
+
+        // แสดงคำถามข้อปัจจุบัน
+        function renderQuestion() {
+            const q = questions[currentIndex];
+            const container = document.getElementById('questionContainer');
+            
+            // รีเซ็ตแอนิเมชันเล็กน้อย
+            container.classList.remove('fade-slide-enter');
+            void container.offsetWidth; // trigger reflow
+            container.classList.add('fade-slide-enter');
+
+            document.getElementById('questionEmoji').textContent = q.emoji;
+            document.getElementById('questionText').textContent = q.text;
+            
+            const input = document.getElementById('answerInput');
+            input.value = answers[currentIndex];
+            input.placeholder = q.placeholder;
+            input.focus();
+
+            // ซ่อนข้อความเตือน
+            emptyWarningShown = false;
+            document.getElementById('inpu
